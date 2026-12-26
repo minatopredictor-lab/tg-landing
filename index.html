@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join our Telegram channel</title>
+<link rel="icon" href="avatar.jpg">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;
+ background:radial-gradient(circle at 50% 25%,#1c1cb0,#07063a 70%);color:#eef0ff;
+ font-family:system-ui,-apple-system,sans-serif}
+main{width:100%;max-width:360px}
+img{width:100%;aspect-ratio:1;object-fit:cover;clip-path:polygon(50% 0,93% 18%,100% 68%,70% 100%,30% 100%,0 68%,7% 18%)}
+h1{font-size:2rem;line-height:1.15;margin:24px 0 8px}
+p{margin:0 0 24px;color:#b9bdf5}
+button{width:100%;padding:16px;border:0;font:600 1.1rem system-ui,sans-serif;background:#eef0ff;color:#0d0b66;cursor:pointer;
+ clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+button:focus-visible{outline:3px solid #7f8cff;outline-offset:-6px}
+button:disabled{opacity:.6}
+#msg{min-height:1.4em;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <img src="avatar.jpg" alt="Channel logo: a person holding a faceted mask">
+  <h1>Join our Telegram channel</h1>
+  <p>Tap below to open the invite in Telegram.</p>
+  <button id="join">Join channel</button>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+const btn = document.getElementById("join"), msg = document.getElementById("msg");
+btn.addEventListener("click", async () => {
+  btn.disabled = true;
+  msg.textContent = "Opening Telegram…";
+  try {
+    const res = await fetch("/api/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "join" })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) throw new Error();
+    location.href = data.url;
+  } catch {
+    msg.textContent = "The invite did not load. Please try again.";
+  }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
